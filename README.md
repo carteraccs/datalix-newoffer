@@ -1,24 +1,77 @@
 # Datalix Sale Dedicated Server Checker
 
-This tool sends a notification via a Discord webhook when a new sale dedicated server is available from the hosting provider Datalix. If there are no offers, no message is sent; if there are, the tool sends a message. If a message has already been sent for this offer, no new message is sent.
+Datalix Sale Dedicated Server Checker monitors the [Datalix sale dedicated server page](https://datalix.de/sale-dedicated-server-mieten) and sends a Discord webhook notification when new servers become available.
 
-It checks every five minutes to see if there is anything new. The cron job can be customized in the code.
+The checker runs immediately when it starts and then checks for offers every minute. It sends Discord notifications only when offers are available, and duplicate notifications are suppressed when the detected offer list has not changed.
 
-https://datalix.de/sale-dedicated-server-mieten
+## Screenshots
 
-# Screenshoots
-## When found new offers
-<img src="https://i.kacper-mra.de/sEFO0/xocASoGU47.png/raw" />
-<img src="https://i.kacper-mra.de/sEFO0/fuQoxIXE30.png/raw" />
+### New offers found
 
-## When found no offers
-<img src="https://i.kacper-mra.de/sEFO0/paSOGoFo06.png/raw" />
+![New Datalix server offers](https://i.kacper-mra.de/sEFO0/xocASoGU47.png/raw)
 
-On Discord there is then no new message.
+![Discord webhook notification](https://i.kacper-mra.de/sEFO0/fuQoxIXE30.png/raw)
 
-# Installation Guide
+### No offers found
 
-1. Pull or Download Github Repo
-2. Run `npm install`
-3. Create `.env` file with your Discord Webhook URL `DISCORD_WEBHOOK_URL=YOUR_WEBHOOK_URL`
-4. Run `npm run start`
+![No Datalix server offers](https://i.kacper-mra.de/sEFO0/paSOGoFo06.png/raw)
+
+No Discord message is sent when no offers are available.
+
+## Requirements
+
+- Node.js 14 or newer
+- npm
+- A Discord webhook URL
+
+## Installation
+
+1. Clone or download this repository:
+
+   ```bash
+   git clone https://github.com/carteraccs/datalix-newoffer.git
+   cd datalix-newoffer
+   ```
+
+2. Install the dependencies:
+
+   ```bash
+   npm install
+   ```
+
+3. Create a `.env` file in the project root:
+
+   ```dotenv
+   DISCORD_WEBHOOK_URL=YOUR_DISCORD_WEBHOOK_URL
+   ```
+
+4. Start the checker:
+
+   ```bash
+   npm start
+   ```
+
+`npm start` compiles the TypeScript source and runs `build/app.js`.
+
+## Running the Compiled Application
+
+After building the project, you can run the compiled application without recompiling:
+
+```bash
+npm run build
+npm run start:prod
+```
+
+## Scheduling
+
+The application uses a cron expression to check Datalix every minute:
+
+```text
+*/1 * * * *
+```
+
+To change the check interval, update the cron expression in `src/app.ts`.
+
+## License
+
+This project is licensed under the [Mozilla Public License 2.0](LICENSE).

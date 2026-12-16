@@ -8,36 +8,40 @@ import { MessageBuilder, Webhook } from "discord-webhook-node";
 import crypto from "crypto";
 
 let savedMessageHash = "";
-const discordHook = new Webhook(process.env.DISCORD_WEBHOOK_URL);
+const discordWebhook = new Webhook(process.env.DISCORD_WEBHOOK_URL);
+const datalixOffersUrl = "https://datalix.de/sale-dedicated-server-mieten";
+const noOffersMessage = "Keine Sale Dedicated Server auf Lager";
 
-function checkDatalix() {
-  axios.get("https://datalix.de/sale-dedicated-server-mieten").then((data) => {
-    LogService.logInfo("Status code: " + data.status);
-    const doc = parse(data.data);
-    const elements = doc.querySelectorAll("#packages > div > div > div > div > table > tbody > tr");
-    if (elements.length === 1) {
-      const element = elements[0];
-      const text = element.querySelector("td > div");
-      if (text && text.rawText.includes("Keine Sale Dedicated Server auf Lager")) {
-        LogService.logInfo(`Es gibt keine neuen Angebote bei Datalix :(`);
+async function checkDatalixOffers(): Promise<void> {
+  try {
+    const response = await axios.get(datalixOffersUrl);
+    LogService.logInfo(`Status code: ${response.status}`);
+    const document = parse(response.data);
+    const offerRows = document.querySelectorAll("#packages > div > div > div > div > table > tbody > tr");
+    if (offerRows.length === 1) {
+      const offerRow = offerRows[0];
+      const offerText = offerRow.querySelector("td > div");
+      if (offerText && offerText.rawText.includes(noOffersMessage)) {
+        LogService.logInfo("No new offers are available from Datalix.");
         return;
       }
     }
+
     const offers = [];
-    elements.forEach((element, index) => {
-      const cpu = element
+    offerRows.forEach((offerRow, index) => {
+      const cpu = offerRow
         .querySelector("th")
         .rawText.replace(/[\r\n]+/g, " ")
         .trim();
-      const ram = element
+      const ram = offerRow
         .querySelectorAll("td")[0]
         .rawText.replace(/[\r\n]+/g, " ")
         .trim();
-      const ssd = element
+      const ssd = offerRow
         .querySelectorAll("td")[1]
         .rawText.replace(/[\r\n]+/g, " ")
         .trim();
-      const price = element
+      const price = offerRow
         .querySelectorAll("td")[6]
         .rawText.replace(/[\r\n]+/g, " ")
         .trim();
@@ -46,23 +50,30 @@ function checkDatalix() {
     });
 
     const message =
-      `Jackpot es gibt **${elements.length} Server Angebote** bei Datalix zu bestellen!\nhttps://datalix.de/sale-dedicated-server-mieten\n\n` +
+      `Great! **${offerRows.length} server offers** are available from Datalix.\n${datalixOffersUrl}\n\n` +
       offers.join("\n");
     const messageHash = crypto.createHash("sha256").update(message).digest("hex");
     if (messageHash === savedMessageHash) {
-      LogService.logInfo("Angebotsnachricht wurde bereits verschickt. Keine neue Nachricht.");
+      LogService.logInfo("The offer message was already sent. No new message will be sent.");
       return;
     }
+
     savedMessageHash = messageHash;
-    LogService.logInfo(`Jackpot es gibt ${elements.length} Server Angebote bei Datalix zu bestellen!`);
+    LogService.logInfo(`Great! ${offerRows.length} server offers are available from Datalix.`);
     sendDiscordMessage(message);
-  });
+  } catch (error) {
+    LogService.logError(`Failed to check Datalix offers: ${error instanceof Error ? error.message : String(error)}`);
+  }
 }
 
 function sendDiscordMessage(message: string): void {
   const embed = new MessageBuilder().setColor(13235527).setDescription(message);
-  discordHook.send(embed);
+  discordWebhook.send(embed).catch((error: unknown) => {
+    LogService.logError(`Failed to send Discord notification: ${error instanceof Error ? error.message : String(error)}`);
+  });
 }
 
-cron.schedule("*/1 * * * *", () => checkDatalix());
-checkDatalix();
+cron.schedule("*/1 * * * *", () => {
+  void checkDatalixOffers();
+});
+void checkDatalixOffers();
