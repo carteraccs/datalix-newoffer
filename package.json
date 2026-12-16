@@ -1,34 +1,28 @@
 {
   "name": "datalix-newoffer",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "main": "./build/app.js",
   "scripts": {
-    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "format": "prettier --write \"src/**/*.ts\"",
     "build": "tsc --skipLibCheck",
-    "start": "tsc --skipLibCheck && node ./build/app.js",
-    "start:prod": "node ./build/app.js",
-    "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix"
+    "start": "npm run build && node ./build/app.js",
+    "start:prod": "node ./build/app.js"
   },
   "engines": {
-    "node": ">=14.0.0"
+    "node": ">=22.12.0"
   },
   "author": "Kacper Mura",
   "license": "MPL-2.0",
-  "description": "This tool sends a notification via a Discord webhook when a new sale dedicated server is available from the hosting provider Datalix.",
+  "description": "Discord bot for Datalix dedicated server offers",
   "dependencies": {
     "axios": "^1.13.2",
-    "crypto": "^1.0.1",
-    "discord-webhook-node": "^1.1.8",
+    "discord.js": "^14.21.0",
     "dotenv": "^17.2.3",
-    "log4js": "^6.9.1",
-    "node-cron": "^4.2.1",
     "node-html-parser": "^7.0.1"
   },
   "devDependencies": {
+    "@types/node": "^22.0.0",
     "prettier": "^3.5.3",
-    "ts-node": "^10.9.2",
-    "tsconfig-paths": "^4.2.0",
     "typescript": "^5.5.3"
   }
 }
-

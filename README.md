@@ -1,77 +1,36 @@
-# Datalix Sale Dedicated Server Checker
+# Datalix offer bot
 
-Datalix Sale Dedicated Server Checker monitors the [Datalix sale dedicated server page](https://datalix.de/sale-dedicated-server-mieten) and sends a Discord webhook notification when new servers become available.
+A TypeScript Discord bot monitoring [Datalix sale dedicated servers](https://datalix.de/sale-dedicated-server-mieten) on startup and every minute afterward. Changed offers are posted to a configured channel. No-stock results reset duplicate suppression; unchanged results are suppressed during each process lifetime.
 
-The checker runs immediately when it starts and then checks for offers every minute. It sends Discord notifications only when offers are available, and duplicate notifications are suppressed when the detected offer list has not changed.
+## Setup
 
-## Screenshots
+Requires Node.js 22.12+ and npm.
 
-### New offers found
+1. Create a bot application in the Discord Developer Portal.
+2. Invite it with bot and applications.commands scopes. Grant View Channel, Send Messages and Embed Links in the notification channel.
+3. Copy .env.example to .env and fill in the bot token and channel ID. Optionally set DISCORD_GUILD_ID for guild-only commands.
+4. Run npm install and npm start.
 
-![New Datalix server offers](https://i.kacper-mra.de/sEFO0/xocASoGU47.png/raw)
+Never commit your bot token. No privileged intents are required. This replaces the old webhook configuration.
 
-![Discord webhook notification](https://i.kacper-mra.de/sEFO0/fuQoxIXE30.png/raw)
+## Commands
 
-### No offers found
+- /offers — current dedicated server offers.
+- /ping — gateway latency.
 
-![No Datalix server offers](https://i.kacper-mra.de/sEFO0/paSOGoFo06.png/raw)
+## Layout
 
-No Discord message is sent when no offers are available.
+- src/app.ts — entry point
+- src/client.ts — Discord client
+- src/config.ts — environment configuration
+- src/commands/ — slash commands
+- src/events/ — event handlers
+- src/services/ — Datalix HTTP and parsing
+- src/jobs/ — scheduled monitor
+- src/utils/ — embeds
 
-## Requirements
-
-- Node.js 14 or newer
-- npm
-- A Discord webhook URL
-
-## Installation
-
-1. Clone or download this repository:
-
-   ```bash
-   git clone https://github.com/carteraccs/datalix-newoffer.git
-   cd datalix-newoffer
-   ```
-
-2. Install the dependencies:
-
-   ```bash
-   npm install
-   ```
-
-3. Create a `.env` file in the project root:
-
-   ```dotenv
-   DISCORD_WEBHOOK_URL=YOUR_DISCORD_WEBHOOK_URL
-   ```
-
-4. Start the checker:
-
-   ```bash
-   npm start
-   ```
-
-`npm start` compiles the TypeScript source and runs `build/app.js`.
-
-## Running the Compiled Application
-
-After building the project, you can run the compiled application without recompiling:
-
-```bash
-npm run build
-npm run start:prod
-```
-
-## Scheduling
-
-The application uses a cron expression to check Datalix every minute:
-
-```text
-*/1 * * * *
-```
-
-To change the check interval, update the cron expression in `src/app.ts`.
+Use npm run build and npm run start:prod for compiled production execution. npm install generates the new lockfile.
 
 ## License
 
-This project is licensed under the [Mozilla Public License 2.0](LICENSE).
+Mozilla Public License 2.0. Original author: Kacper Mura.
