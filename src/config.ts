@@ -1,4 +1,3 @@
-import "dotenv/config";
 function required(key: string): string {
   const value = process.env[key]?.trim();
   if (!value) throw new Error("Missing environment variable: " + key);

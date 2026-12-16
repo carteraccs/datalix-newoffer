@@ -4,12 +4,12 @@ A TypeScript Discord bot monitoring [Datalix sale dedicated servers](https://dat
 
 ## Setup
 
-Requires Node.js 22.12+ and npm.
+Requires Bun 1.2 or newer.
 
 1. Create a bot application in the Discord Developer Portal.
 2. Invite it with bot and applications.commands scopes. Grant View Channel, Send Messages and Embed Links in the notification channel.
 3. Copy .env.example to .env and fill in the bot token and channel ID. Optionally set DISCORD_GUILD_ID for guild-only commands.
-4. Run npm install and npm start.
+4. Run `bun install` and `bun run start`.
 
 Never commit your bot token. No privileged intents are required. This replaces the old webhook configuration.
 
@@ -29,7 +29,7 @@ Never commit your bot token. No privileged intents are required. This replaces t
 - src/jobs/ — scheduled monitor
 - src/utils/ — embeds
 
-Use npm run build and npm run start:prod for compiled production execution. npm install generates the new lockfile.
+Use `bun run dev` for watch mode, `bun run typecheck` for TypeScript checks, or `bun run build` and `bun run start:prod` for bundled production execution. Bun automatically loads `.env`. Run `bun install` to generate `bun.lock`.
 
 ## License
 
