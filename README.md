@@ -1,6 +1,6 @@
 # Datalix offer bot
 
-A TypeScript Discord bot monitoring [Datalix sale dedicated servers](https://datalix.de/sale-dedicated-server-mieten) on startup and every minute afterward. Changed offers are posted to a configured channel. No-stock results reset duplicate suppression; unchanged results are suppressed during each process lifetime.
+A TypeScript Discord bot monitoring [Datalix sale dedicated servers](https://datalix.eu/rent-sale-dedicated-server) on startup and every minute afterward. Changed offers are posted to a configured channel. No-stock results reset duplicate suppression; unchanged results are suppressed during each process lifetime.
 
 ## Setup
 
